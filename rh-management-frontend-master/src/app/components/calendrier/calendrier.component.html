@@ -1,0 +1,157 @@
+<div class="calendrier-container">
+  <!-- Header -->
+  <div class="header">
+    <h1>التقويم</h1>
+    <div class="header-actions">
+      <button class="btn-add" (click)="openCreateModal()">
+        <span>+</span>
+        <span>إضافة مهمة</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Erreur -->
+  <div *ngIf="error" class="error-box">
+    <p>{{ error }}</p>
+    <button (click)="chargerEvenements()">🔄 إعادة المحاولة</button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-simple">
+    <span>جاري التحميل...</span>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="content" *ngIf="!loading && !error">
+    
+    <!-- Barre d'outils -->
+    <div class="toolbar">
+      <!-- Navigation -->
+      <div class="nav-buttons">
+        <button class="btn-nav" (click)="prev()">❮</button>
+        <button class="btn-today" (click)="today()">اليوم</button>
+        <button class="btn-nav" (click)="next()">❯</button>
+      </div>
+
+      <!-- Changement de vue -->
+      <div class="view-switcher">
+        <button 
+          [class.active]="currentView === 'dayGridMonth'"
+          (click)="changeView('dayGridMonth')">
+          شهر
+        </button>
+        <button 
+          [class.active]="currentView === 'timeGridWeek'"
+          (click)="changeView('timeGridWeek')">
+          أسبوع
+        </button>
+        <button 
+          [class.active]="currentView === 'timeGridDay'"
+          (click)="changeView('timeGridDay')">
+          يوم
+        </button>
+      </div>
+    </div>
+
+    <!-- Calendrier FullCalendar -->
+    <div class="calendar-wrapper">
+      <full-calendar 
+        #calendar
+        [options]="calendarOptions">
+      </full-calendar>
+    </div>
+
+    <!-- Légende -->
+    <div class="legend">
+      <h4>مفتاح الألوان</h4>
+      <div class="legend-items">
+        <div class="legend-item">
+          <span class="color-box" [style.background]="getLegendColor('CONGE', 'APPROUVE')"></span>
+          <span>عطلة مقبولة</span>
+        </div>
+        <div class="legend-item">
+          <span class="color-box" [style.background]="getLegendColor('CONGE', 'EN_ATTENTE')"></span>
+          <span>عطلة في الانتظار</span>
+        </div>
+        <div class="legend-item">
+          <span class="color-box" [style.background]="getLegendColor('CONGE', 'REFUSE')"></span>
+          <span>عطلة مرفوضة</span>
+        </div>
+        <div class="legend-item">
+          <span class="color-box" [style.background]="getLegendColor('TACHE')"></span>
+          <span>مهمة</span>
+        </div>
+        <div class="legend-item">
+          <span class="color-box" [style.background]="getLegendColor('REUNION')"></span>
+          <span>اجتماع</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Détails Événement -->
+<div class="modal-overlay" *ngIf="showDetailModal" (click)="closeDetailModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header" [style.background]="selectedEvent?.couleur">
+      <h3>{{ selectedEvent?.title }}</h3>
+      <button class="btn-close" (click)="closeDetailModal()">×</button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="detail-row">
+        <span class="label">النوع:</span>
+        <span class="value">{{ TypeEvenementLabels[selectedEvent?.type || 'TACHE'] }}</span>
+      </div>
+      
+      <div class="detail-row">
+        <span class="label">الموظف:</span>
+        <span class="value">{{ selectedEvent?.employeNom }}</span>
+      </div>
+      
+      <div class="detail-row">
+        <span class="label">من:</span>
+        <span class="value">{{ selectedEvent?.start | date:'dd/MM/yyyy HH:mm' }}</span>
+      </div>
+      
+      <div class="detail-row">
+        <span class="label">إلى:</span>
+        <span class="value">{{ selectedEvent?.end | date:'dd/MM/yyyy HH:mm' }}</span>
+      </div>
+      
+      <div class="detail-row" *ngIf="selectedEvent?.description">
+        <span class="label">الوصف:</span>
+        <span class="value">{{ selectedEvent?.description }}</span>
+      </div>
+      
+      <div class="detail-row" *ngIf="selectedEvent?.lieu">
+        <span class="label">المكان:</span>
+        <span class="value">{{ selectedEvent?.lieu }}</span>
+      </div>
+
+      <!-- Info spécifique congé -->
+      <div class="detail-row" *ngIf="selectedEvent?.extendedProps?.nombreJours">
+        <span class="label">عدد الأيام:</span>
+        <span class="value">{{ selectedEvent?.extendedProps?.nombreJours }} يوم</span>
+      </div>
+
+      <!-- Info spécifique tâche -->
+      <div class="detail-row" *ngIf="selectedEvent?.extendedProps?.priorite">
+        <span class="label">الأولوية:</span>
+        <span class="value">{{ selectedEvent?.extendedProps?.priorite }}</span>
+      </div>
+      
+      <div class="detail-row" *ngIf="selectedEvent?.extendedProps?.tauxCompletion !== undefined">
+        <span class="label">نسبة الإنجاز:</span>
+        <span class="value">{{ selectedEvent?.extendedProps?.tauxCompletion }}%</span>
+      </div>
+    </div>
+    
+    <div class="modal-actions">
+      <button class="btn-edit" *ngIf="selectedEvent?.type !== 'CONGE'">
+        ✏️ تعديل
+      </button>
+      <button class="btn-cancel" (click)="closeDetailModal()">إغلاق</button>
+    </div>
+  </div>
+</div>

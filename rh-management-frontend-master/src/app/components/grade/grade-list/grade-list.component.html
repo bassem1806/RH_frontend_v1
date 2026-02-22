@@ -1,0 +1,98 @@
+<div class="container">
+  <div class="header">
+    <h1>الرتب</h1>
+    <button class="btn-add" [routerLink]="['/grades/nouveau']">
+      <span>+</span>
+      <span>إضافةرتبة</span>
+    </button>
+  </div>
+
+  <div *ngIf="error" class="error-box">
+    <p>{{ error }}</p>
+    <button (click)="loadData()">🔄 إعادة المحاولة</button>
+  </div>
+
+  <div *ngIf="loading && !error" class="loading-simple">
+    <span>جاري التحميل...</span>
+  </div>
+
+  <div class="content" *ngIf="!loading && !error">
+    <!-- Filtres -->
+    <div class="filters">
+      <div class="search-bar">
+        <input 
+          type="text" 
+          placeholder="بحث بالرمز أو التسمية..."
+          [value]="searchTerm"
+          (input)="onSearch($any($event).target.value)"
+        >
+      </div>
+      
+      <div class="filter-select">
+        <select (change)="onFilterByType($any($event).target.value)">
+          <option value="">كل الرتب</option>
+          <option [value]="'CIVIL'">مدني</option>
+          <option [value]="'MILITAIRE'">عسكري</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-container" *ngIf="filteredGrades.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>الرمز</th>
+            <th>التسمية</th>
+            <th>النوع</th>
+            <th>الحالة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let g of filteredGrades" [class.inactive]="!g?.actif">
+            <td class="code">{{ g?.code }}</td>
+            <td>{{ g?.libelle }}</td>
+            <td>
+              <span class="type-badge" [class.civil]="g?.typeGrade === 'CIVIL'" [class.militaire]="g?.typeGrade === 'MILITAIRE'">
+               {{ getTypeGradeLabel(g.typeGrade) }}
+              </span>
+            </td>
+            <td>
+              <span class="badge" [class.active]="g?.actif" [class.inactive-badge]="!g?.actif">
+                {{ g?.actif ? 'نشط' : 'معطل' }}
+              </span>
+            </td>
+            <td class="actions">
+              <button class="btn-edit" [routerLink]="['/grades/edit', g?.id]">✏️</button>
+              <button class="btn-toggle" 
+                      [class.btn-activate]="!g?.actif"
+                      [class.btn-deactivate]="g?.actif"
+                      (click)="toggleActif(g)">
+                {{ g?.actif ? '⏸️' : '▶️' }}
+              </button>
+              <button class="btn-delete" (click)="confirmDelete(g)">🗑️</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="filteredGrades.length === 0" class="empty-box">
+      <p>📭 لا توجد درجات</p>
+      <button [routerLink]="['/grades/nouveau']">إضافة أول درجة</button>
+    </div>
+  </div>
+
+  <!-- Modal suppression -->
+  <div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>تأكيد الحذف</h3>
+      <p>هل أنت متأكد من حذف <strong>{{ deleteGrade?.libelle }}</strong>؟</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" (click)="closeModal()">إلغاء</button>
+        <button class="btn-confirm-delete" (click)="deleteConfirmed()">حذف</button>
+      </div>
+    </div>
+  </div>
+</div>

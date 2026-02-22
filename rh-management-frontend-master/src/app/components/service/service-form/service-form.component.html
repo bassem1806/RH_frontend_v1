@@ -1,0 +1,140 @@
+<div class="container">
+  <div class="header">
+    <h1>{{ isEditMode ? 'تعديل مصلحة' : 'إضافة مصلحة' }}</h1>
+  </div>
+
+  <div *ngIf="loading" class="loading-simple">
+    <span>جاري التحميل...</span>
+  </div>
+
+  <div *ngIf="error" class="error-box">
+    <p>{{ error }}</p>
+    <button (click)="error = null">✕</button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading" class="form-container">
+    
+    <!-- Type de rattachement -->
+    <div class="form-group">
+      <label>نوع الارتباط *</label>
+      <div class="radio-group">
+        <label class="radio-card" [class.selected]="form.get('typeRattachement')?.value === TypeRattachementService.SOUS_DIRECTION">
+          <input type="radio" [value]="TypeRattachementService.SOUS_DIRECTION" formControlName="typeRattachement">
+          <span class="radio-icon">🏢</span>
+          <span class="radio-label">← إدارة  فرعية</span>
+        </label>
+        <label class="radio-card" [class.selected]="form.get('typeRattachement')?.value === TypeRattachementService.DIRECTION">
+          <input type="radio" [value]="TypeRattachementService.DIRECTION" formControlName="typeRattachement">
+          <span class="radio-icon">📁</span>
+          <span class="radio-label">مباشرة ← إدارة</span>
+        </label>
+        <label class="radio-card" [class.selected]="form.get('typeRattachement')?.value === TypeRattachementService.DIRECTION_GENERALE">
+          <input type="radio" [value]="TypeRattachementService.DIRECTION_GENERALE" formControlName="typeRattachement">
+          <span class="radio-icon">⭐</span>
+          <span class="radio-label">مباشرة ← إدارة عامة</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Direction Générale (obligatoire pour tous sauf si déjà sélectionné) -->
+    <div class="form-group" *ngIf="form.get('typeRattachement')?.value !== TypeRattachementService.DIRECTION_GENERALE">
+      <label for="directionGeneraleDirectId">الإدارة العامة *</label>
+      <select id="directionGeneraleDirectId" formControlName="directionGeneraleDirectId" 
+              [class.error]="form.get('directionGeneraleDirectId')?.invalid && form.get('directionGeneraleDirectId')?.touched">
+        <option [ngValue]="null">اختر الإدارة العامة</option>
+        <option *ngFor="let dg of directionsGenerales" [ngValue]="dg.id">
+          {{ dg.code }} - {{ dg.nom }}
+        </option>
+      </select>
+      <div class="error-message" *ngIf="form.get('directionGeneraleDirectId')?.invalid && form.get('directionGeneraleDirectId')?.touched">
+        الإدارة العامة إجبارية
+      </div>
+    </div>
+
+    <!-- Direction Générale pour rattachement direct (même champ mais affiché différemment) -->
+    <div class="form-group" *ngIf="form.get('typeRattachement')?.value === TypeRattachementService.DIRECTION_GENERALE">
+      <label for="directionGeneraleDirectId">الإدارة العامة *</label>
+      <select id="directionGeneraleDirectId" formControlName="directionGeneraleDirectId" 
+              [class.error]="form.get('directionGeneraleDirectId')?.invalid && form.get('directionGeneraleDirectId')?.touched">
+        <option [ngValue]="null">اختر الإدارة العامة</option>
+        <option *ngFor="let dg of directionsGenerales" [ngValue]="dg.id">
+          {{ dg.code }} - {{ dg.nom }}
+        </option>
+      </select>
+      <div class="error-message" *ngIf="form.get('directionGeneraleDirectId')?.invalid && form.get('directionGeneraleDirectId')?.touched">
+        الإدارة العامة إجبارية
+      </div>
+    </div>
+
+    <!-- Direction (pour DIRECTION et SOUS_DIRECTION) -->
+    <div class="form-group" *ngIf="form.get('typeRattachement')?.value === TypeRattachementService.DIRECTION || form.get('typeRattachement')?.value === TypeRattachementService.SOUS_DIRECTION">
+      <label for="directionId">الإدارة *</label>
+      <select id="directionId" formControlName="directionId" 
+              [class.error]="form.get('directionId')?.invalid && form.get('directionId')?.touched">
+        <option [ngValue]="null">اختر الإدارة</option>
+        <option *ngFor="let d of directions" [ngValue]="d.id">
+          {{ d.code }} - {{ d.nom }}
+        </option>
+      </select>
+      <div class="error-message" *ngIf="form.get('directionId')?.invalid && form.get('directionId')?.touched">
+        الإدارة إجبارية
+      </div>
+    </div>
+
+    <!-- SousDirection (uniquement pour SOUS_DIRECTION) -->
+    <div class="form-group" *ngIf="form.get('typeRattachement')?.value === TypeRattachementService.SOUS_DIRECTION">
+      <label for="sousDirectionId">الإدارةالفرعية *</label>
+      <select id="sousDirectionId" formControlName="sousDirectionId" 
+              [class.error]="form.get('sousDirectionId')?.invalid && form.get('sousDirectionId')?.touched">
+        <option [ngValue]="null">اختر الإدارةالفرعية</option>
+        <option *ngFor="let sd of sousDirections" [ngValue]="sd.id">
+          {{ sd.code }} - {{ sd.nom }}
+        </option>
+      </select>
+      <div class="error-message" *ngIf="form.get('sousDirectionId')?.invalid && form.get('sousDirectionId')?.touched">
+        الإدارةالفرعية إجبارية
+      </div>
+    </div>
+
+    <!-- Code -->
+    <div class="form-group">
+      <label for="code">الرمز *</label>
+      <input type="text" id="code" formControlName="code" placeholder="مثال: S001" 
+             [class.error]="form.get('code')?.invalid && form.get('code')?.touched">
+      <div class="error-message" *ngIf="form.get('code')?.invalid && form.get('code')?.touched">
+        الرمز إجباري (10 أحرف كحد أقصى)
+      </div>
+    </div>
+
+    <!-- Nom -->
+    <div class="form-group">
+      <label for="nom">الاسم *</label>
+      <input type="text" id="nom" formControlName="nom" placeholder="اسم المصلحة" 
+             [class.error]="form.get('nom')?.invalid && form.get('nom')?.touched">
+      <div class="error-message" *ngIf="form.get('nom')?.invalid && form.get('nom')?.touched">
+        الاسم إجباري (100 حرفاً كحد أقصى)
+      </div>
+    </div>
+
+    <!-- Localisation -->
+    <div class="form-group">
+      <label for="localisation">الموقع</label>
+      <input type="text" id="localisation" formControlName="localisation" placeholder="مكتب، طابق، مبنى...">
+    </div>
+
+    <!-- Description -->
+    <div class="form-group">
+      <label for="description">الوصف</label>
+      <textarea id="description" formControlName="description" rows="3" placeholder="وصف المصلحة (اختياري)"></textarea>
+    </div>
+
+    <!-- Actions -->
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" (click)="onCancel()">إلغاء</button>
+      <button type="submit" class="btn-save" [disabled]="saving">
+        <span *ngIf="!saving">{{ isEditMode ? 'حفظ التغييرات' : 'إضافة' }}</span>
+        <span *ngIf="saving">جاري الحفظ...</span>
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,67 @@
+<div class="dashboard-container">
+  <!-- Message de bienvenue -->
+  <div class="welcome-section">
+    <h1>👋 أهلاً وسهلاً بك في نظام إدارة الموارد البشرية</h1>
+    <!-- Supprimer la locale 'ar' qui cause l'erreur -->
+    <p class="date">{{ currentDate | date:'EEEE d MMMM y' }}</p>
+    <p class="subtitle">نظام متكامل لإدارة الموظفين والهياكل الإدارية</p>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="stats-grid">
+    <div class="stat-card" *ngFor="let stat of stats" [routerLink]="stat.route">
+      <div class="stat-icon" [style.background-color]="stat.color + '20'" [style.color]="stat.color">
+        {{ stat.icon }}
+      </div>
+      <div class="stat-info">
+        <h3>{{ stat.value }}</h3>
+        <p>{{ stat.title }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="dashboard-content">
+    <!-- Activités récentes -->
+    <div class="card activities-card">
+      <h2>📋 آخر الأنشطة</h2>
+      <ul>
+        <li *ngFor="let activity of recentActivities">
+          <span class="activity-icon">{{ activity.icon }}</span>
+          <div class="activity-info">
+            <p>{{ activity.action }}</p>
+            <small>{{ activity.user }} • {{ activity.time }}</small>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Accès rapide -->
+    <div class="card quick-access-card">
+      <h2>⚡ الوصول السريع</h2>
+      <div class="quick-links">
+        <a routerLink="/directions-generales/nouveau" class="quick-link">
+          <span>➕</span>
+          <p>إضافة إدارة عامة</p>
+        </a>
+        <a routerLink="/employes/nouveau" class="quick-link">
+          <span>👤</span>
+          <p>إضافة موظف</p>
+        </a>
+        <a routerLink="/directions/nouveau" class="quick-link">
+          <span>📁</span>
+          <p>إضافة إدارة</p>
+        </a>
+        <a routerLink="/types-conges/nouveau" class="quick-link">
+          <span>📅</span>
+          <p>إضافة نوع عطل</p>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message d'info -->
+  <div class="info-box">
+    <p>💡 <strong>تلميح:</strong> يمكنك تخصيص هذه الصفحة لاحقاً بإضافة رسوم بيانية وإحصائيات حقيقية من قاعدة البيانات</p>
+  </div>
+</div>

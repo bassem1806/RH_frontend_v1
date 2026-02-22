@@ -1,0 +1,188 @@
+<!-- WRAPPER avec classe conditionnelle -->
+<div class="app-wrapper" [class.sidebar-open]="isSidebarOpen">
+  
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <!-- Toggle Button (visible uniquement quand sidebar ouvert) -->
+    <button class="sidebar-toggle" 
+            (click)="toggleSidebar()" 
+            title="إخفاء القائمة"
+            *ngIf="isSidebarOpen">
+      <span class="toggle-icon">▶</span>
+    </button>
+
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon-wrapper">
+          <span class="logo-icon">👥</span>
+        </div>
+        <span class="logo-text">نظام الموارد البشرية</span>
+      </div>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <ul>
+        <!-- الرئيسية -->
+        <li class="nav-item">
+          <a routerLink="/" 
+             routerLinkActive="active" 
+             [routerLinkActiveOptions]="{exact: true}"
+             class="nav-link">
+            <span class="nav-icon-wrapper">
+              <span class="nav-icon">🏠</span>
+            </span>
+            <span class="nav-text">الرئيسية</span>
+            <div class="active-indicator"></div>
+          </a>
+        </li>
+
+        <!-- هيكلية -->
+        <li class="nav-item has-submenu" [class.active]="isStructureActive()">
+          <a class="nav-link structure-toggle" 
+             (click)="toggleStructure()"
+             [class.expanded]="structureExpanded">
+            <span class="nav-icon-wrapper structure-icon">
+              <span class="nav-icon">🗂️</span>
+            </span>
+            <span class="nav-text">الهيكلية</span>
+            <span class="submenu-arrow" [class.rotated]="structureExpanded">◀</span>
+            <div class="active-indicator"></div>
+          </a>
+          
+          <ul class="submenu" [class.expanded]="structureExpanded">
+            <li *ngFor="let item of structureItems">
+              <a [routerLink]="item.path" 
+                 routerLinkActive="active"
+                 class="submenu-link">
+                <span class="submenu-icon" [style.background]="item.color + '20'">
+                  {{item.icon}}
+                </span>
+                <span class="submenu-text">{{item.label}}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- الموظفون -->
+        <li class="nav-item">
+          <a routerLink="/employes" routerLinkActive="active" class="nav-link">
+            <span class="nav-icon-wrapper">
+              <span class="nav-icon">👤</span>
+            </span>
+            <span class="nav-text">الموظفون</span>
+            <div class="active-indicator"></div>
+          </a>
+        </li>
+
+        <!-- أنواع العطل -->
+        <li class="nav-item">
+          <a routerLink="/types-conges" routerLinkActive="active" class="nav-link">
+            <span class="nav-icon-wrapper">
+              <span class="nav-icon">📅</span>
+            </span>
+            <span class="nav-text">أنواع العطل</span>
+            <div class="active-indicator"></div>
+          </a>
+        </li>
+
+           <!-- اليومية  -->
+        <li class="nav-item">
+           <a routerLink="/calendrier" routerLinkActive="active" class="menu-item">
+  <span class="icon">📅</span>
+  <span>التقويم</span>
+  <div class="active-indicator"></div>
+  <span class="nav-text">اليومية</span>
+            <div class="active-indicator"></div>
+</a>
+        </li>
+
+  
+        <!-- الرتب -->
+        <li class="nav-item">
+          <a routerLink="/grades" routerLinkActive="active" class="nav-link">
+            <span class="nav-icon-wrapper">
+              <span class="nav-icon">⭐</span>
+            </span>
+            <span class="nav-text">الرتب</span>
+            <div class="active-indicator"></div>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <div class="footer-content">
+        <span class="version-badge">v1.0.0</span>
+        <span class="footer-divider">|</span>
+        <span class="footer-text">dev par BD</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- OVERLAY (visible quand sidebar ouvert sur mobile) -->
+  <div class="sidebar-overlay" (click)="toggleSidebar()"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-right">
+        <!-- Bouton pour ouvrir le sidebar (visible quand fermé) -->
+        <button class="menu-toggle open-btn" 
+                (click)="toggleSidebar()" 
+                title="إظهار القائمة"
+                *ngIf="!isSidebarOpen">
+          <span class="hamburger"></span>
+        </button>
+        
+        <!-- Bouton pour fermer le sidebar (visible quand ouvert) -->
+        <button class="menu-toggle close-btn" 
+                (click)="toggleSidebar()" 
+                title="إخفاء القائمة"
+                *ngIf="isSidebarOpen">
+          <span class="hamburger"></span>
+        </button>
+
+        <div class="page-title-wrapper">
+          <h1 class="page-title">{{ pageTitle }}</h1>
+          <span class="page-subtitle">نظام إدارة الموارد البشرية</span>
+        </div>
+      </div>
+      
+      <div class="header-left">
+        <button class="icon-btn" title="الإشعارات">
+          <span class="badge">3</span>
+          <span class="icon">🔔</span>
+        </button>
+        
+        <button class="user-btn">
+          <div class="user-avatar-wrapper">
+            <span class="user-avatar">👤</span>
+            <span class="status-dot"></span>
+          </div>
+          <div class="user-info">
+            <span class="user-name">المستخدم</span>
+            <span class="user-role">مدير النظام</span>
+          </div>
+          <span class="dropdown-arrow">▼</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content">
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-content">
+        <span>© 2026 نظام إدارة الموارد البشرية</span>
+        <span>•</span>
+        <span>جميع الحقوق محفوظة</span>
+      </div>
+    </footer>
+  </main>
+</div>

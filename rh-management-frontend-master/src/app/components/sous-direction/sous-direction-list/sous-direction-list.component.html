@@ -1,0 +1,114 @@
+<div class="container">
+  <div class="header">
+    <h1>المصالح الفرعية</h1>
+    <button class="btn-add" [routerLink]="['/sous-directions/nouveau']">
+      <span>+</span>
+      <span>إضافة مصلحة فرعية</span>
+    </button>
+  </div>
+
+  <div *ngIf="error" class="error-box">
+    <p>{{ error }}</p>
+    <button (click)="loadData()">🔄 إعادة المحاولة</button>
+  </div>
+
+  <div *ngIf="loading && !error" class="loading-simple">
+    <span>جاري التحميل...</span>
+  </div>
+
+  <div class="content" *ngIf="!loading && !error">
+    <!-- Filtres hiérarchiques -->
+    <div class="filters">
+      <div class="search-bar">
+        <input 
+          type="text" 
+          placeholder="بحث بالرمز أو الاسم..."
+          [value]="searchTerm"
+          (input)="onSearch($any($event).target.value)"
+        >
+      </div>
+      
+      <div class="filter-select">
+        <select (change)="onFilterByDG($any($event).target.value)">
+          <option value="">كل الإدارات العامة</option>
+          <option *ngFor="let dg of directionsGenerales" [value]="dg.id">
+            {{ dg.nom }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-select" *ngIf="selectedDgId">
+        <select (change)="onFilterByDirection($any($event).target.value)">
+          <option value="">كل الإدارات</option>
+          <option *ngFor="let d of directions" [value]="d.id">
+            {{ d.nom }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-container" *ngIf="filteredSousDirections.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>الرمز</th>
+            <th>الاسم</th>
+            <th>الإدارة العامة</th>
+            <th>الإدارة / الرابط</th>
+            <th>الوصف</th>
+            <th>الحالة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let sd of filteredSousDirections" [class.inactive]="!sd?.actif">
+            <td class="code">{{ sd?.code }}</td>
+            <td>{{ sd?.nom }}</td>
+            <td>{{ sd?.directionGeneraleNom || '-' }}</td>
+            <td>
+              <span class="rattachement-badge" 
+                    [class.direct]="sd?.typeRattachement === TypeRattachementSousDirection.DIRECTION_GENERALE"
+                    [class.via-direction]="sd?.typeRattachement === TypeRattachementSousDirection.DIRECTION">
+                {{ getRattachementDisplay(sd) }}
+              </span>
+            </td>
+            <td>{{ sd?.description || '-' }}</td>
+            <td>
+              <span class="badge" [class.active]="sd?.actif" [class.inactive-badge]="!sd?.actif">
+                {{ sd?.actif ? 'نشط' : 'معطل' }}
+              </span>
+            </td>
+            <td class="actions">
+              <button class="btn-edit" [routerLink]="['/sous-directions/edit', sd?.id]">✏️</button>
+              <button class="btn-toggle" 
+                      [class.btn-activate]="!sd?.actif"
+                      [class.btn-deactivate]="sd?.actif"
+                      (click)="toggleActif(sd)">
+                {{ sd?.actif ? '⏸️' : '▶️' }}
+              </button>
+              <button class="btn-delete" (click)="confirmDelete(sd)">🗑️</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="filteredSousDirections.length === 0" class="empty-box">
+      <p>📭 لا توجد مصالح فرعية</p>
+      <button [routerLink]="['/sous-directions/nouveau']">إضافة أول مصلحة فرعية</button>
+    </div>
+  </div>
+
+  <!-- Modal suppression -->
+  <div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>تأكيد الحذف</h3>
+      <p>هل أنت متأكد من حذف <strong>{{ selectedSousDirection?.nom }}</strong>؟</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" (click)="closeModal()">إلغاء</button>
+        <button class="btn-confirm-delete" (click)="deleteConfirmed()">حذف</button>
+      </div>
+    </div>
+  </div>
+</div>

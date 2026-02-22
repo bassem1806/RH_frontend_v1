@@ -1,0 +1,79 @@
+<div class="container">
+  <div class="header">
+    <h1>الإدارات العامة</h1>
+    <button class="btn-add" [routerLink]="['/directions-generales/nouveau']">
+      <span>+</span>
+      <span>إضافة إدارة عامة</span>
+    </button>
+  </div>
+
+  <div *ngIf="error" class="error-box">
+    <p>{{ error }}</p>
+    <button (click)="loadData()">🔄 إعادة المحاولة</button>
+  </div>
+
+  <div *ngIf="loading && !error" class="loading-simple">
+    <span>جاري التحميل...</span>
+  </div>
+
+  <div class="table-container" *ngIf="!loading && !error && directionsGenerales.length > 0">
+    <div class="search-bar">
+      <input 
+        type="text" 
+        placeholder="بحث بالرمز أو الاسم..."
+        [value]="searchTerm"
+        (input)="onSearch($any($event).target.value)"
+      >
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>الرمز</th>
+          <th>الاسم</th>
+          <th>الوصف</th>
+          <th>الحالة</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let dg of filteredDirections" [class.inactive]="dg?.actif === false">
+          <td class="code">{{ dg?.code }}</td>
+          <td>{{ dg?.nom }}</td>
+          <td>{{ dg?.description || '-' }}</td>
+          <td>
+            <span class="badge" [class.active]="dg?.actif" [class.inactive-badge]="!dg?.actif">
+              {{ dg?.actif ? 'نشط' : 'معطل' }}
+            </span>
+          </td>
+          <td class="actions">
+            <button class="btn-edit" [routerLink]="['/directions-generales/edit', dg?.id]">✏️</button>
+            <button class="btn-toggle" 
+                    [class.btn-activate]="!dg?.actif"
+                    [class.btn-deactivate]="dg?.actif"
+                    (click)="toggleActif(dg)">
+              {{ dg?.actif ? '⏸️' : '▶️' }}
+            </button>
+            <button class="btn-delete" (click)="confirmDelete(dg)">🗑️</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!loading && !error && directionsGenerales.length === 0" class="empty-box">
+    <p>📭 لا توجد إدارات عامة</p>
+    <button [routerLink]="['/directions-generales/nouveau']">إضافة أول إدارة</button>
+  </div>
+
+  <div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>تأكيد الحذف</h3>
+      <p>هل أنت متأكد من حذف <strong>{{ selectedDg?.nom }}</strong>؟</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" (click)="closeModal()">إلغاء</button>
+        <button class="btn-confirm-delete" (click)="deleteConfirmed()">حذف</button>
+      </div>
+    </div>
+  </div>
+</div>

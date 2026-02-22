@@ -1,0 +1,121 @@
+<div class="container">
+  <div class="header">
+    <h1>المصالح</h1>
+    <button class="btn-add" [routerLink]="['/services/nouveau']">
+      <span>+</span>
+      <span>إضافة مصلحة</span>
+    </button>
+  </div>
+
+  <div *ngIf="error" class="error-box">
+    <p>{{ error }}</p>
+    <button (click)="loadData()">🔄 إعادة المحاولة</button>
+  </div>
+
+  <div *ngIf="loading && !error" class="loading-simple">
+    <span>جاري التحميل...</span>
+  </div>
+
+  <div class="content" *ngIf="!loading && !error">
+    <!-- Filtres hiérarchiques -->
+    <div class="filters">
+      <div class="search-bar">
+        <input 
+          type="text" 
+          placeholder="بحث بالرمز أو الاسم أو الموقع..."
+          [value]="searchTerm"
+          (input)="onSearch($any($event).target.value)"
+        >
+      </div>
+      
+      <div class="filter-select">
+        <select (change)="onFilterByDG($any($event).target.value)">
+          <option value="">كل الإدارات العامة</option>
+          <option *ngFor="let dg of directionsGenerales" [value]="dg.id">
+            {{ dg.nom }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-select" *ngIf="selectedDgId">
+        <select (change)="onFilterByDirection($any($event).target.value)">
+          <option value="">كل الإدارات</option>
+          <option *ngFor="let d of directions" [value]="d.id">
+            {{ d.nom }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-select" *ngIf="selectedDirectionId">
+        <select (change)="onFilterBySousDirection($any($event).target.value)">
+          <option value="">كل المصالح الفرعية</option>
+          <option *ngFor="let sd of sousDirections" [value]="sd.id">
+            {{ sd.nom }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-container" *ngIf="filteredServices.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>الرمز</th>
+            <th>الاسم</th>
+            <th>الموقع</th>
+            <th>الارتباط</th>
+            <th>المسؤول</th>
+            <th>الحالة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of filteredServices" [class.inactive]="!s?.actif">
+            <td class="code">{{ s?.code }}</td>
+            <td>{{ s?.nom }}</td>
+            <td>{{ s?.localisation || '-' }}</td>
+            <td>
+              <span class="rattachement-badge" [class]="s?.typeRattachement?.toLowerCase()">
+                {{ getRattachementDisplay(s) }}
+              </span>
+            </td>
+            <td>{{ s?.responsableNom || '-' }}</td>
+            <td>
+              <span class="badge" [class.active]="s?.actif" [class.inactive-badge]="!s?.actif">
+                {{ s?.actif ? 'نشط' : 'معطل' }}
+              </span>
+            </td>
+            <td class="actions">
+              <button class="btn-edit" [routerLink]="['/services/edit', s?.id]">✏️</button>
+              <button class="btn-toggle" 
+                      [class.btn-activate]="!s?.actif"
+                      [class.btn-deactivate]="s?.actif"
+                      (click)="toggleActif(s)">
+                {{ s?.actif ? '⏸️' : '▶️' }}
+              </button>
+              <button class="btn-delete" (click)="confirmDelete(s)">🗑️</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="filteredServices.length === 0" class="empty-box">
+      <p>📭 لا توجد خدمات</p>
+      <button [routerLink]="['/services/nouveau']">إضافة أول مصلحة</button>
+    </div>
+  </div>
+
+  <!-- Modal suppression -->
+  <div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>تأكيد الحذف</h3>
+      <p>هل أنت متأكد من حذف <strong>{{ selectedService?.nom }}</strong>؟</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" (click)="closeModal()">إلغاء</button>
+        <button class="btn-confirm-delete" (click)="deleteConfirmed()">حذف</button>
+      </div>
+    </div>
+  </div>
+</div>

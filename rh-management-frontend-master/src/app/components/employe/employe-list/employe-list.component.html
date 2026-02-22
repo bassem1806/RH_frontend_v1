@@ -1,0 +1,165 @@
+<div class="container">
+  <div class="header">
+    <h1>الموظفون</h1>
+    <button class="btn-add" [routerLink]="['/employes/nouveau']">
+      <span>+</span>
+      <span>إضافة موظف</span>
+    </button>
+  </div>
+
+  <div *ngIf="error" class="error-box">
+    <p>{{ error }}</p>
+    <button (click)="loadData()">🔄 إعادة المحاولة</button>
+  </div>
+
+  <div *ngIf="loading && !error" class="loading-simple">
+    <span>جاري التحميل...</span>
+  </div>
+
+  <div class="content" *ngIf="!loading && !error">
+    <!-- Filtres hiérarchiques -->
+    <div class="filters">
+      <div class="search-bar">
+        <input 
+          type="text" 
+          placeholder="بحث بالاسم، CIN، CNRPS..."
+          [value]="searchTerm"
+          (input)="onSearch($any($event).target.value)"
+        >
+      </div>
+      
+      <div class="filter-select">
+        <select (change)="onFilterByDG($any($event).target.value)">
+          <option value="">كل الإدارات العامة</option>
+          <option *ngFor="let dg of directionsGenerales" [value]="dg.id">
+            {{ dg.nom }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-select" *ngIf="selectedDgId">
+        <select (change)="onFilterByDirection($any($event).target.value)">
+          <option value="">كل الإدارات</option>
+          <option *ngFor="let d of directions" [value]="d.id">
+            {{ d.nom }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-select" *ngIf="selectedDirectionId">
+        <select (change)="onFilterBySousDirection($any($event).target.value)">
+          <option value="">كل المصالح الفرعية</option>
+          <option *ngFor="let sd of sousDirections" [value]="sd.id">
+            {{ sd.nom }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-select" *ngIf="selectedSousDirectionId">
+        <select (change)="onFilterByService($any($event).target.value)">
+          <option value="">كل الخدمات</option>
+          <option *ngFor="let s of services" [value]="s.id">
+            {{ s.nom }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-container" *ngIf="filteredEmployes.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>الصورة</th>
+            <th>الاسم</th>
+            <th>CIN / CNRPS</th>
+            <th>الدرجة</th>
+            <th>الوظيفة</th>
+            <th>الموقع</th>
+            <th>الحالة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let e of filteredEmployes" [class.inactive]="!e?.actif">
+           <td class="photo-cell">
+  <div class="photo-placeholder" *ngIf="!e?.photoUrl">
+    {{ e?.prenom?.charAt(0) }}{{ e?.nom?.charAt(0) }}
+  </div>
+  <!-- ⭐ CORRECTION : Utiliser getPhotoUrl() -->
+  <img [src]="getPhotoUrl(e?.photoUrl)" 
+       *ngIf="e?.photoUrl" 
+       class="photo-img" 
+       alt="Photo"
+       (error)="onPhotoError($event)">
+</td>
+            <td>
+  <div class="employe-name">{{ getEmployeDisplay(e) }}</div>
+  <div class="employe-hierarchy" *ngIf="e?.directionGeneraleNom">
+    <span *ngIf="e?.serviceNom">{{ e?.serviceNom }}</span>
+    <span *ngIf="e?.sousDirectionNom"> ← {{ e?.sousDirectionNom }}</span>
+    <span *ngIf="e?.directionNom"> ← {{ e?.directionNom }}</span>
+    <span *ngIf="e?.directionGeneraleNom"> ← {{ e?.directionGeneraleNom }}</span>
+  </div>
+</td>
+            <td>
+              <div class="id-numbers">
+                <span class="cin">{{ e?.cin }}</span>
+                <span class="cnrps">{{ e?.cnrps }}</span>
+              </div>
+            </td>
+            <td>
+              <span class="grade-badge" *ngIf="e?.gradeLibelle">
+                {{ e?.gradeLibelle }}
+              </span>
+            </td>
+            <td>
+              <!-- ⭐ CORRECTION : Utiliser fonction au lieu de estChefService -->
+              <span class="role-badge" [class.chef]="e?.fonction === Fonction.CHEF_SERVICE">
+                {{ getFonctionDisplay(e) }}
+              </span>
+            </td>
+            <td>
+              <span class="niveau-badge" [class]="e?.niveauRattachement?.toLowerCase()">
+                {{ getNiveauLabel(e?.niveauRattachement) }}
+              </span>
+            </td>
+            <td>
+              <span class="badge" [class.active]="e?.actif" [class.inactive-badge]="!e?.actif">
+                {{ e?.actif ? 'نشط' : 'معطل' }}
+              </span>
+            </td>
+            <td class="actions">
+              <button class="btn-edit" [routerLink]="['/employes/edit', e?.id]">✏️</button>
+              <button class="btn-toggle" 
+                      [class.btn-activate]="!e?.actif"
+                      [class.btn-deactivate]="e?.actif"
+                      (click)="toggleActif(e)">
+                {{ e?.actif ? '⏸️' : '▶️' }}
+              </button>
+              <button class="btn-delete" (click)="confirmDelete(e)">🗑️</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="filteredEmployes.length === 0" class="empty-box">
+      <p>📭 لا يوجد موظفون</p>
+      <button [routerLink]="['/employes/nouveau']">إضافة أول موظف</button>
+    </div>
+  </div>
+
+  <!-- Modal suppression/désactivation -->
+  <div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>تأكيد التعطيل</h3>
+      <p>هل أنت متأكد من تعطيل الموظف <strong>{{ selectedEmploye?.nomComplet }}</strong>؟</p>
+      <p class="warning">سيتم تعطيل حسابه وإيقاف صلاحياته.</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" (click)="closeModal()">إلغاء</button>
+        <button class="btn-confirm-delete" (click)="deleteConfirmed()">تعطيل</button>
+      </div>
+    </div>
+  </div>
+</div>

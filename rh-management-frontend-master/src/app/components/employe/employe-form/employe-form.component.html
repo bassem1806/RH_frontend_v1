@@ -1,0 +1,287 @@
+<div class="page-wrapper">
+  <div class="container">
+    <div class="header">
+      <h1>{{ isEditMode ? 'تعديل موظف' : 'إضافة موظف' }}</h1>
+    </div>
+
+    <div *ngIf="loading" class="loading-simple">
+      <span>جاري التحميل...</span>
+    </div>
+
+    <div *ngIf="error" class="error-box">
+      <p>{{ error }}</p>
+      <button (click)="error = null">✕</button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading" class="form-container">
+      
+      <!-- Section: Photo -->
+      <div class="form-section">
+        <h3>📷 الصورة الشخصية</h3>
+        <div class="photo-upload">
+          <div class="photo-preview" *ngIf="photoPreview">
+            <img [src]="photoPreview" alt="Photo preview">
+          </div>
+          <div class="photo-placeholder" *ngIf="!photoPreview">
+            <span>👤</span>
+          </div>
+          <input type="file" id="photo" accept="image/*" (change)="onFileSelected($event)" hidden>
+          <label for="photo" class="btn-upload">اختيار صورة</label>
+        </div>
+      </div>
+
+      <!-- Section: Identité -->
+      <div class="form-section">
+        <h3>🪪 الهوية</h3>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nom">اللقب *</label>
+            <input type="text" id="nom" formControlName="nom" placeholder="اللقب" 
+                   [class.error]="form.get('nom')?.invalid && form.get('nom')?.touched">
+            <div class="error-message" *ngIf="form.get('nom')?.invalid && form.get('nom')?.touched">
+              اللقب إجباري
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="prenom">الاسم *</label>
+            <input type="text" id="prenom" formControlName="prenom" placeholder="الاسم" 
+                   [class.error]="form.get('prenom')?.invalid && form.get('prenom')?.touched">
+            <div class="error-message" *ngIf="form.get('prenom')?.invalid && form.get('prenom')?.touched">
+              الاسم إجباري
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dateNaissance">تاريخ الميلاد *</label>
+            <input type="date" id="dateNaissance" formControlName="dateNaissance" 
+                   [class.error]="form.get('dateNaissance')?.invalid && form.get('dateNaissance')?.touched">
+          </div>
+
+          <div class="form-group">
+            <label for="cin">رقم بطاقة التعريف (CIN) *</label>
+            <input type="text" id="cin" formControlName="cin" placeholder="AB123456" 
+                   [class.error]="form.get('cin')?.invalid && form.get('cin')?.touched">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cnrps">رقم الضمان الاجتماعي (CNRPS) *</label>
+            <input type="text" id="cnrps" formControlName="cnrps" placeholder="1234567890" 
+                   [class.error]="form.get('cnrps')?.invalid && form.get('cnrps')?.touched">
+          </div>
+
+          <div class="form-group">
+            <label for="telephone">الهاتف</label>
+            <input type="text" id="telephone" formControlName="telephone" placeholder="12345678">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="adresse">العنوان</label>
+          <input type="text" id="adresse" formControlName="adresse" placeholder="العنوان الكامل">
+        </div>
+      </div>
+
+      <!-- Section: Professionnel -->
+      <div class="form-section">
+        <h3>💼 المعلومات المهنية</h3>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dateEmbauche">تاريخ التعيين *</label>
+            <input type="date" id="dateEmbauche" formControlName="dateEmbauche" 
+                   [class.error]="form.get('dateEmbauche')?.invalid && form.get('dateEmbauche')?.touched">
+          </div>
+
+          <div class="form-group">
+            <label for="gradeId">الرتبة *</label>
+            <select id="gradeId" formControlName="gradeId" 
+                    [class.error]="form.get('gradeId')?.invalid && form.get('gradeId')?.touched">
+              <option [ngValue]="null">اختر الرتبة</option>
+              <optgroup label="الرتب المدنية">
+                <option *ngFor="let g of gradesCivil" [ngValue]="g.id">
+                  {{ g.code }} - {{ g.libelle }}
+                </option>
+              </optgroup>
+              <optgroup label="الرتب العسكرية">
+                <option *ngFor="let g of gradesMilitaire" [ngValue]="g.id">
+                  {{ g.code }} - {{ g.libelle }}
+                </option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <!-- FONCTION UNIQUE - Radio Cards -->
+        <div class="form-group">
+          <label>الوظيفة *</label>
+          <div class="radio-group compact">
+            <label class="radio-card" 
+                   [class.selected]="form.get('fonction')?.value === Fonction.EMPLOYE">
+              <input type="radio" [value]="Fonction.EMPLOYE" formControlName="fonction">
+              <span class="radio-icon">👤</span>
+              <span class="radio-label">موظف</span>
+            </label>
+            
+            <label class="radio-card" 
+                   [class.selected]="form.get('fonction')?.value === Fonction.CHEF_SERVICE">
+              <input type="radio" [value]="Fonction.CHEF_SERVICE" formControlName="fonction">
+              <span class="radio-icon">👔</span>
+              <span class="radio-label">رئيس مصلحة</span>
+            </label>
+            
+            <label class="radio-card" 
+                   [class.selected]="form.get('fonction')?.value === Fonction.SOUS_DIRECTEUR">
+              <input type="radio" [value]="Fonction.SOUS_DIRECTEUR" formControlName="fonction">
+              <span class="radio-icon">📁</span>
+              <span class="radio-label">مدير مصلحة فرعية</span>
+            </label>
+            
+            <label class="radio-card" 
+                   [class.selected]="form.get('fonction')?.value === Fonction.DIRECTEUR">
+              <input type="radio" [value]="Fonction.DIRECTEUR" formControlName="fonction">
+              <span class="radio-icon">🏛️</span>
+              <span class="radio-label">مدير</span>
+            </label>
+            
+            <label class="radio-card" 
+                   [class.selected]="form.get('fonction')?.value === Fonction.DIRECTEUR_GENERAL">
+              <input type="radio" [value]="Fonction.DIRECTEUR_GENERAL" formControlName="fonction">
+              <span class="radio-icon">⭐</span>
+              <span class="radio-label">مدير عام</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Rattachement -->
+      <div class="form-section">
+        <h3>🏢 الارتباط التنظيمي</h3>
+        
+        <div class="form-group">
+          <label>مستوى الارتباط *</label>
+          <div class="radio-group compact">
+            <label class="radio-card" [class.selected]="form.get('niveauRattachement')?.value === NiveauRattachementEmploye.SERVICE">
+              <input type="radio" [value]="NiveauRattachementEmploye.SERVICE" formControlName="niveauRattachement">
+              <span class="radio-icon">🏢</span>
+              <span class="radio-label">خدمة</span>
+            </label>
+            <label class="radio-card" [class.selected]="form.get('niveauRattachement')?.value === NiveauRattachementEmploye.SOUS_DIRECTION">
+              <input type="radio" [value]="NiveauRattachementEmploye.SOUS_DIRECTION" formControlName="niveauRattachement">
+              <span class="radio-icon">📂</span>
+              <span class="radio-label">مصلحة فرعية</span>
+            </label>
+            <label class="radio-card" [class.selected]="form.get('niveauRattachement')?.value === NiveauRattachementEmploye.DIRECTION">
+              <input type="radio" [value]="NiveauRattachementEmploye.DIRECTION" formControlName="niveauRattachement">
+              <span class="radio-icon">🏛️</span>
+              <span class="radio-label">إدارة</span>
+            </label>
+            <label class="radio-card" [class.selected]="form.get('niveauRattachement')?.value === NiveauRattachementEmploye.DIRECTION_GENERALE">
+              <input type="radio" [value]="NiveauRattachementEmploye.DIRECTION_GENERALE" formControlName="niveauRattachement">
+              <span class="radio-icon">⭐</span>
+              <span class="radio-label">إدارة عامة</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Champs de rattachement -->
+        <div class="form-row" *ngIf="form.get('niveauRattachement')?.value">
+          <div class="form-group">
+            <label for="directionGeneraleId">الإدارة العامة *</label>
+            <select id="directionGeneraleId" formControlName="directionGeneraleId">
+              <option [ngValue]="null">اختر...</option>
+              <option *ngFor="let dg of directionsGenerales" [ngValue]="dg.id">
+                {{ dg.code }} - {{ dg.nom }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group" *ngIf="needsDirection()">
+            <label for="directionId">الإدارة *</label>
+            <select id="directionId" formControlName="directionId">
+              <option [ngValue]="null">اختر...</option>
+              <option *ngFor="let d of directions" [ngValue]="d.id">
+                {{ d.code }} - {{ d.nom }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row" *ngIf="needsSousDirection() || needsService()">
+          <div class="form-group" *ngIf="needsSousDirection()">
+            <label for="sousDirectionId">المصلحة الفرعية *</label>
+            <select id="sousDirectionId" formControlName="sousDirectionId">
+              <option [ngValue]="null">اختر...</option>
+              <option *ngFor="let sd of sousDirections" [ngValue]="sd.id">
+                {{ sd.code }} - {{ sd.nom }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group" *ngIf="needsService()">
+            <label for="serviceId">الخدمة *</label>
+            <select id="serviceId" formControlName="serviceId">
+              <option [ngValue]="null">اختر...</option>
+              <option *ngFor="let s of services" [ngValue]="s.id">
+                {{ s.code }} - {{ s.nom }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Managers - OPTIONNELLE -->
+      <div class="form-section" *ngIf="form.get('fonction')?.value !== Fonction.DIRECTEUR_GENERAL">
+        <h3>👔 المسؤول المباشر (N+1)</h3>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="managerId">
+              {{ getRequiredManagerType() }}
+              <span style="color: #666; font-weight: normal;">(اختياري)</span>
+            </label>
+            <select id="managerId" formControlName="managerId">
+              <option [ngValue]="null">-- بدون مدير --</option>
+              <option *ngFor="let m of managers" [ngValue]="m.id">
+                {{ m.nomComplet }}
+              </option>
+            </select>
+            <div class="info-message" *ngIf="managers.length === 0" style="color: #666; font-size: 12px; margin-top: 5px;">
+              ℹ️ لا يوجد مدير متوفر. يمكنك إضافة الموظف بدون مدير وتحديثه لاحقاً.
+            </div>
+          </div>
+        </div>
+
+        <!-- N+2 optionnel -->
+        <div class="form-group" *ngIf="managers.length > 0">
+          <label for="managerN2Id">المسؤول الثاني (N+2) - اختياري</label>
+          <select id="managerN2Id" formControlName="managerN2Id">
+            <option [ngValue]="null">-- بدون --</option>
+            <option *ngFor="let m of managers" [ngValue]="m.id">
+              {{ m.nomComplet }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="onCancel()">إلغاء</button>
+        
+        <button 
+          type="submit" 
+          class="btn-save" 
+          [disabled]="saving || form.invalid">
+          <span *ngIf="!saving">{{ isEditMode ? 'حفظ التغييرات' : 'إضافة' }}</span>
+          <span *ngIf="saving">جاري الحفظ...</span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

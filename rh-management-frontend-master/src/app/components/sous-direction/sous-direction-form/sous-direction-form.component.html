@@ -1,0 +1,96 @@
+<div class="container">
+  <div class="header">
+    <h1>{{ isEditMode ? 'تعديل مصلحة فرعية' : 'إضافة مصلحة فرعية' }}</h1>
+  </div>
+
+  <div *ngIf="loading" class="loading-simple">
+    <span>جاري التحميل...</span>
+  </div>
+
+  <div *ngIf="error" class="error-box">
+    <p>{{ error }}</p>
+    <button (click)="error = null">✕</button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading" class="form-container">
+    
+    <!-- Type de rattachement -->
+    <div class="form-group">
+      <label>نوع الارتباط *</label>
+      <div class="radio-group">
+        <label class="radio-card" [class.selected]="form.get('typeRattachement')?.value === TypeRattachementSousDirection.DIRECTION">
+          <input type="radio" [value]="TypeRattachementSousDirection.DIRECTION" formControlName="typeRattachement">
+          <span class="radio-icon">🏢</span>
+          <span class="radio-label">عبر الإدارة</span>
+        </label>
+        <label class="radio-card" [class.selected]="form.get('typeRattachement')?.value === TypeRattachementSousDirection.DIRECTION_GENERALE">
+          <input type="radio" [value]="TypeRattachementSousDirection.DIRECTION_GENERALE" formControlName="typeRattachement">
+          <span class="radio-icon">⭐</span>
+          <span class="radio-label">مباشرة ← DG</span>
+        </label>
+      </div>
+    </div>
+
+<!-- Direction Générale -->
+
+<div class="form-group">
+  <label for="directionGeneraleDirectId">الإدارة العامة *</label>
+  <select id="directionGeneraleDirectId" formControlName="directionGeneraleDirectId" [class.error]="form.get('directionGeneraleDirectId')?.invalid && form.get('directionGeneraleDirectId')?.touched">
+    <option [ngValue]="null">اختر الإدارة العامة</option>
+    <option *ngFor="let dg of directionsGenerales" [ngValue]="dg.id">
+      {{ dg.code }} - {{ dg.nom }}
+    </option>
+  </select>
+  <div class="error-message" *ngIf="form.get('directionGeneraleDirectId')?.invalid && form.get('directionGeneraleDirectId')?.touched">
+    الإدارة العامة إجبارية
+  </div>
+</div>
+
+<!-- Direction (conditionnel) -->
+<div class="form-group" *ngIf="form.get('typeRattachement')?.value === TypeRattachementSousDirection.DIRECTION">
+  <label for="directionId">الإدارة *</label>
+  <select id="directionId" formControlName="directionId" [class.error]="form.get('directionId')?.invalid && form.get('directionId')?.touched">
+    <option [ngValue]="null">اختر الإدارة</option>
+    <option *ngFor="let d of directions" [ngValue]="d.id">
+      {{ d.code }} - {{ d.nom }}
+    </option>
+  </select>
+  <div class="error-message" *ngIf="form.get('directionId')?.invalid && form.get('directionId')?.touched">
+    الإدارة إجبارية
+  </div>
+</div>
+
+    <!-- Code -->
+    <div class="form-group">
+      <label for="code">الرمز *</label>
+      <input type="text" id="code" formControlName="code" placeholder="مثال: SD001" [class.error]="form.get('code')?.invalid && form.get('code')?.touched">
+      <div class="error-message" *ngIf="form.get('code')?.invalid && form.get('code')?.touched">
+        الرمز إجباري (20 حرفاً كحد أقصى)
+      </div>
+    </div>
+
+    <!-- Nom -->
+    <div class="form-group">
+      <label for="nom">الاسم *</label>
+      <input type="text" id="nom" formControlName="nom" placeholder="اسم المصلحة الفرعية" [class.error]="form.get('nom')?.invalid && form.get('nom')?.touched">
+      <div class="error-message" *ngIf="form.get('nom')?.invalid && form.get('nom')?.touched">
+        الاسم إجباري (100 حرفاً كحد أقصى)
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="form-group">
+      <label for="description">الوصف</label>
+      <textarea id="description" formControlName="description" rows="3" placeholder="وصف المصلحة الفرعية (اختياري)"></textarea>
+    </div>
+
+    <!-- Actions -->
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" (click)="onCancel()">إلغاء</button>
+      <button type="submit" class="btn-save" [disabled]="saving">
+        <span *ngIf="!saving">{{ isEditMode ? 'حفظ التغييرات' : 'إضافة' }}</span>
+        <span *ngIf="saving">جاري الحفظ...</span>
+      </button>
+    </div>
+  </form>
+</div>
